@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#060d1a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Daniel Alfa Refrigeração Music</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <style>
+    :root {
+      --bg: #060d1a;
+      --card: #0d192e;
+      --card2: #12223d;
+      --cyan: #00d4ff;
+      --green: #39ff14;
+      --text: #f0f6fc;
+      --muted: #8b9ec2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 130px; overflow-x: hidden; }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(6, 13, 26, 0.92); backdrop-filter: blur(12px);
+      padding: 12px 16px; border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+      display: flex; align-items: center; gap: 12px;
+    }
+    header img { width: 46px; height: 46px; border-radius: 12px; border: 1.5px solid var(--cyan); object-fit: cover; }
+    .brand h1 { font-size: 1rem; font-weight: 800; letter-spacing: 0.4px; color: #fff; }
+    .brand span { font-size: 0.75rem; color: var(--cyan); font-weight: 600; }
+    .search-bar { padding: 12px 16px 4px; position: relative; }
+    .search-bar input {
+      width: 100%; background: var(--card); border: 1px solid rgba(0, 212, 255, 0.3);
+      color: #fff; padding: 11px 38px 11px 14px; border-radius: 12px; font-size: 0.92rem; outline: none;
+    }
+    .search-bar button {
+      position: absolute; right: 26px; top: 20px; background: none; border: none; color: var(--muted); font-size: 1rem; cursor: pointer;
+    }
+    .tabs { display: flex; gap: 8px; padding: 10px 16px; overflow-x: auto; }
+    .tab {
+      background: var(--card); border: 1px solid rgba(255,255,255,0.08); color: var(--muted);
+      padding: 8px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .tab.active { background: linear-gradient(135deg, #0077ff, #00d4ff); color: #020813; border-color: transparent; }
+    .actions { padding: 6px 16px 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      flex: 1; min-width: 140px; padding: 11px 14px; border-radius: 12px; border: none; font-weight: 700;
+      font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary { background: linear-gradient(135deg, #00d4ff, #0077ff); color: #041022; }
+    .btn-green { background: linear-gradient(135deg, #39ff14, #00c853); color: #041022; }
+    .section { padding: 0 16px; }
+    .track-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+    .track {
+      background: var(--card); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px;
+      padding: 10px 12px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: 0.2s;
+    }
+    .track.playing { border-color: var(--cyan); background: var(--card2); box-shadow: 0 0 15px rgba(0,212,255,0.18); }
+    .track img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; }
+    .track-info { flex: 1; min-width: 0; }
+    .track-title { font-size: 0.92rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .fav-btn { background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--muted); padding: 4px; }
+    .fav-btn.active { color: #ffca28; }
+    .yt-box { background: var(--card); padding: 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.08); }
+    .yt-box input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #28416e; background: #071020; color: #fff; margin: 8px 0; }
+    .player {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(10, 21, 40, 0.97); backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(0, 212, 255, 0.35); padding: 10px 16px 14px;
+    }
+    .progress-wrap { display: flex; align-items: center; gap: 8px; font-size: 0.72rem; color: var(--muted); margin-bottom: 8px; }
+    .progress-wrap input[type=range] { flex: 1; accent-color: var(--cyan); height: 4px; }
+    .controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .now-meta { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .now-meta img { width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--cyan); }
+    .now-meta div { min-width: 0; }
+    .now-meta .t { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .now-meta .a { font-size: 0.72rem; color: var(--cyan); }
+    .btns { display: flex; align-items: center; gap: 10px; }
+    .ctrl { background: none; border: none; color: #fff; font-size: 1.15rem; cursor: pointer; padding: 6px; border-radius: 50%; }
+    .ctrl.active { color: var(--green); }
+    .ctrl.play { background: var(--cyan); color: #031124; width: 42px; height: 42px; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .badge { display: inline-block; font-size: 0.68rem; padding: 2px 7px; border-radius: 6px; background: rgba(0,212,255,0.15); color: var(--cyan); margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="icon-192.png" alt="Daniel Alfa Refrigeração Music" />
+    <div class="brand">
+      <h1>DANIEL ALFA REFRIGERAÇÃO</h1>
+      <span>Music • Off-line &amp; Memória Android</span>
+    </div>
+  </header>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Pesquisar música ou artista..." oninput="renderTracks()" />
+    <button onclick="document.getElementById('searchInput').value='';renderTracks()">✕</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tab-all" onclick="setTab('all')">🎵 Todas as Músicas</button>
+    <button class="tab" id="tab-fav" onclick="setTab('fav')">⭐ Favoritos (<span id="favCount">0</span>)</button>
+    <button class="tab" id="tab-yt" onclick="setTab('yt')">▶️ YouTube / Baixar</button>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="document.getElementById('filePicker').click()">📂 Memória do Celular (MP3)</button>
+    <button class="btn btn-green" onclick="pickFolder()">📁 Abrir Pasta Downloads</button>
+    <input type="file" id="filePicker" accept="audio/*" multiple hidden onchange="handleFiles(this.files)" />
+    <input type="file" id="folderPicker" webkitdirectory directory multiple hidden onchange="handleFiles(this.files)" />
+  </div>
+
+  <div class="section" id="mainSection">
+    <div class="track-list" id="trackList"></div>
+  </div>
+
+  <div class="section" id="ytSection" style="display:none;">
+    <div class="yt-box">
+      <h3>Buscar ou Colar Link do YouTube</h3>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:4px;">Pesquise vídeos ou abra diretamente para baixar para a pasta Downloads do celular e importar acima.</p>
+      <input type="text" id="ytQuery" placeholder="Digite o nome da música ou cole o link do YouTube..." />
+      <button class="btn btn-primary" style="width:100%;" onclick="openYouTube()">🔍 Abrir no YouTube</button>
+    </div>
+  </div>
+
+  <div class="player">
+    <div class="progress-wrap">
+      <span id="curTime">0:00</span>
+      <input type="range" id="seekBar" value="0" min="0" max="100" oninput="seekAudio(this.value)" />
+      <span id="durTime">0:00</span>
+    </div>
+    <div class="controls">
+      <div class="now-meta">
+        <img src="icon-192.png" alt="Capa" />
+        <div>
+          <div class="t" id="nowTitle">Selecione uma música</div>
+          <div class="a" id="nowArtist">Daniel Alfa Refrigeração</div>
+        </div>
+      </div>
+      <div class="btns">
+        <button class="ctrl" id="btnShuffle" title="Aleatório" onclick="toggleShuffle()">🔀</button>
+        <button class="ctrl" title="Anterior" onclick="prevTrack()">⏮️</button>
+        <button class="ctrl play" id="btnPlay" title="Play/Pause" onclick="togglePlay()">▶</button>
+        <button class="ctrl" title="Próxima" onclick="nextTrack()">⏭️</button>
+        <button class="ctrl" id="btnRepeat" title="Repetir" onclick="toggleRepeat()">🔁</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audioEl" preload="metadata"></audio>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+    }
+
+    const audio = document.getElementById('audioEl');
+    let tracks = [];
+    let favorites = JSON.parse(localStorage.getItem('alfa_favs') || '[]');
+    let currentTab = 'all';
+    let currentIndex = -1;
+    let isShuffle = false;
+    let repeatMode = 0; // 0: off, 1: all, 2: one
+    let wakeLock = null;
+
+    // IndexedDB para salvar músicas off-line permanentemente
+    let db;
+    const req = indexedDB.open('DanielAlfaMusicDB', 1);
+    req.onupgradeneeded = (e) => {
+      db = e.target.result;
+      if (!db.objectStoreNames.contains('songs')) {
+        db.createObjectStore('songs', { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = (e) => {
+      db = e.target.result;
+      loadSavedSongs();
+    };
+
+    function loadSavedSongs() {
+      const tx = db.transaction('songs', 'readonly');
+      const store = tx.objectStore('songs');
+      const getAll = store.getAll();
+      getAll.onsuccess = () => {
+        tracks = getAll.result.map(item => ({
+          ...item,
+          url: URL.createObjectURL(item.blob)
+        }));
+        renderTracks();
+      };
+    }
+
+    function handleFiles(fileList) {
+      const files = Array.from(fileList).filter(f => f.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|flac|aac)$/i.test(f.name));
+      if (!files.length) return alert('Nenhum arquivo de áudio encontrado.');
+      const tx = db.transaction('songs', 'readwrite');
+      const store = tx.objectStore('songs');
+      files.forEach((file) => {
+        const id = file.name + '_' + file.size;
+        const cleanName = file.name.replace(/\.[^/.]+$/, '');
+        const record = { id, title: cleanName, artist: 'Memória do Celular', blob: file };
+        store.put(record);
+      });
+      tx.oncomplete = () => loadSavedSongs();
+    }
+
+    function pickFolder() {
+      document.getElementById('folderPicker').click();
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('mainSection').style.display = tab === 'yt' ? 'none' : 'block';
+      document.getElementById('ytSection').style.display = tab === 'yt' ? 'block' : 'none';
+      renderTracks();
+    }
+
+    function toggleFav(e, id) {
+      e.stopPropagation();
+      if (favorites.includes(id)) favorites = favorites.filter(f => f !== id);
+      else favorites.push(id);
+      localStorage.setItem('alfa_favs', JSON.stringify(favorites));
+      renderTracks();
+    }
+
+    function renderTracks() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      document.getElementById('favCount').textContent = favorites.length;
+      const list = document.getElementById('trackList');
+      const filtered = tracks.filter(t => {
+        const matchSearch = t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q);
+        const matchTab = currentTab === 'fav' ? favorites.includes(t.id) : true;
+        return matchSearch && matchTab;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div style="text-align:center;padding:32px 12px;color:var(--muted);font-size:0.9rem;">
+          Nenhuma música encontrada.<br/>Toque em <b>Memória do Celular (MP3)</b> para carregar suas músicas off-line.
+        </div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((t) => {
+        const realIdx = tracks.findIndex(x => x.id === t.id);
+        const isFav = favorites.includes(t.id);
+        const isPlaying = realIdx === currentIndex;
+        return `<div class="track ${isPlaying ? 'playing' : ''}" onclick="playTrack(${realIdx})">
+          <img src="icon-192.png" alt="Capa" />
+          <div class="track-info">
+            <div class="track-title">${t.title}</div>
+            <div class="track-sub">${t.artist} <span class="badge">Off-line</span></div>
+          </div>
+          <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav(event, '${t.id.replace(/'/g, "\'")}')">${isFav ? '★' : '☆'}</button>
+        </div>`;
+      }).join('');
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (e) {}
+    }
+
+    function updateMediaSession(track) {
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: track.title,
+          artist: 'Daniel Alfa Refrigeração Music',
+          album: 'Biblioteca Off-line',
+          artwork: [
+            { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+            { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }
+          ]
+        });
+        navigator.mediaSession.setActionHandler('play', () => { audio.play(); updatePlayBtn(); });
+        navigator.mediaSession.setActionHandler('pause', () => { audio.pause(); updatePlayBtn(); });
+        navigator.mediaSession.setActionHandler('previoustrack', prevTrack);
+        navigator.mediaSession.setActionHandler('nexttrack', nextTrack);
+      }
+    }
+
+    function playTrack(idx) {
+      if (idx < 0 || idx >= tracks.length) return;
+      currentIndex = idx;
+      const track = tracks[idx];
+      audio.src = track.url;
+      audio.play();
+      document.getElementById('nowTitle').textContent = track.title;
+      document.getElementById('nowArtist').textContent = 'Daniel Alfa Refrigeração • Off-line';
+      updatePlayBtn();
+      updateMediaSession(track);
+      requestWakeLock();
+      renderTracks();
+    }
+
+    function togglePlay() {
+      if (!audio.src && tracks.length) return playTrack(0);
+      if (audio.paused) audio.play();
+      else audio.pause();
+      updatePlayBtn();
+    }
+
+    function updatePlayBtn() {
+      document.getElementById('btnPlay').textContent = audio.paused ? '▶' : '⏸';
+    }
+
+    function nextTrack() {
+      if (!tracks.length) return;
+      if (isShuffle) {
+        const rand = Math.floor(Math.random() * tracks.length);
+        return playTrack(rand);
+      }
+      const next = (currentIndex + 1) % tracks.length;
+      playTrack(next);
+    }
+
+    function prevTrack() {
+      if (!tracks.length) return;
+      const prev = (currentIndex - 1 + tracks.length) % tracks.length;
+      playTrack(prev);
+    }
+
+    function toggleShuffle() {
+      isShuffle = !isShuffle;
+      document.getElementById('btnShuffle').classList.toggle('active', isShuffle);
+    }
+
+    function toggleRepeat() {
+      repeatMode = (repeatMode + 1) % 3;
+      const btn = document.getElementById('btnRepeat');
+      btn.classList.toggle('active', repeatMode > 0);
+      btn.textContent = repeatMode === 2 ? '🔂' : '🔁';
+    }
+
+    audio.addEventListener('ended', () => {
+      if (repeatMode === 2) {
+        audio.currentTime = 0;
+        audio.play();
+      } else if (repeatMode === 1 || currentIndex + 1 < tracks.length || isShuffle) {
+        nextTrack();
+      } else {
+        updatePlayBtn();
+      }
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      if (!audio.duration) return;
+      document.getElementById('seekBar').value = (audio.currentTime / audio.duration) * 100;
+      document.getElementById('curTime').textContent = fmtTime(audio.currentTime);
+      document.getElementById('durTime').textContent = fmtTime(audio.duration);
+    });
+
+    function seekAudio(val) {
+      if (audio.duration) audio.currentTime = (val / 100) * audio.duration;
+    }
+
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function openYouTube() {
+      const q = document.getElementById('ytQuery').value.trim();
+      const url = q.startsWith('http') ? q : `https://m.youtube.com/results?search_query=${encodeURIComponent(q || 'músicas')}`;
+      window.open(url, '_blank');
+    }
+  </script>
+</body>
+</html>
